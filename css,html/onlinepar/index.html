@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TechStore</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #e6e6e6;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            padding: 10px;
+            background: #244c98;
+            color: white;
+        }
+
+        header input, header button {
+            margin: 4px;
+        }
+
+        nav {
+            margin-top: 8px;
+        }
+
+        nav a {
+            display: inline-block;
+            margin-right: 5px;
+            padding: 5px;
+            color: white;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            background: #142e61;
+        }
+
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 10px;
+        }
+
+        section, footer {
+            scroll-margin-top: 150px;
+        }
+
+        .banner {
+            margin: 10px 0 20px;
+            padding: 12px;
+            background: #d7e3ff;
+            border: 1px solid #888;
+        }
+
+        .banner img {
+            display: block;
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            margin: 10px 0;
+        }
+
+        .banner a {
+            display: inline-block;
+            padding: 6px;
+            border: 1px solid #777;
+            background: #eee;
+            color: black;
+        }
+
+        .banner a:hover {
+            background: #ccc;
+        }
+
+        .products {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            position: relative;
+            width: 185px;
+            margin: 6px;
+            padding: 8px;
+            border: 1px solid #888;
+            border-radius: 3px;
+            box-shadow: 2px 2px 3px #aaa;
+            background: white;
+        }
+
+        .card:hover {
+            background: #f0f0f0;
+        }
+
+        .card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 3px;
+            background: yellow;
+            color: black;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        footer {
+            padding: 12px;
+            background: #ccc;
+            border-top: 1px solid #888;
+        }
+
+        footer div {
+            margin: 10px 0;
+        }
+
+        footer a {
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <b>TechStore</b>
+        <input id="search" type="search" placeholder="Поиск товара" aria-label="Поиск товара">
+        <button id="cart"> Корзина (0)</button>
+        <button onclick="alert('Вход пока недоступен')">Войти</button>
+
+        <nav>
+            <a href="#home">Главная</a>
+            <a href="#catalog">Каталог</a>
+            <a href="#sale">Акции</a>
+            <a href="#about">О нас</a>
+            <a href="#contacts">Контакты</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="banner" id="home">
+            <h1>Технологии для твоей жизни</h1>
+            <p>В нашем магазине можно купить технику для дома, работы и учёбы.</p>
+            <img src="images/banner.jpg" alt="Техника">
+            <a href="#catalog">Перейти в каталог</a>
+        </section>
+
+        <section id="catalog">
+            <h2>Каталог товаров</h2>
+
+            <div class="products">
+                <article class="card">
+                    <span class="badge">ХИТ</span>
+                    <img src="images/laptop.jpg" alt="Ноутбук">
+                    <h3>Ноутбук Air 13</h3>
+                    <p>Ноутбук для работы и учёбы.</p>
+                    <p><b>69 990 ₽</b></p>
+                    <button>В корзину</button>
+                </article>
+
+                <article class="card">
+                    <span class="badge">SALE</span>
+                    <img src="images/phone.jpg" alt="Смартфон">
+                    <h3>Смартфон Nova</h3>
+                    <p>Смартфон с памятью 128 ГБ.</p>
+                    <p><del>29 990 ₽</del> <b>24 990 ₽</b></p>
+                    <button>В корзину</button>
+                </article>
+
+                <article class="card">
+                    <span class="badge">SALE</span>
+                    <img src="images/headphones.jpg" alt="Наушники">
+                    <h3>Наушники Sound</h3>
+                    <p>Беспроводные наушники.</p>
+                    <p><del>6 990 ₽</del> <b>4 990 ₽</b></p>
+                    <button>В корзину</button>
+                </article>
+
+                <article class="card">
+                    <span class="badge">ХИТ</span>
+                    <img src="images/keyboard.jpg" alt="Клавиатура">
+                    <h3>Клавиатура Key Mini</h3>
+                    <p>Компактная клавиатура для ПК.</p>
+                    <p><b>3 990 ₽</b></p>
+                    <button>В корзину</button>
+                </article>
+            </div>
+
+            <p id="empty" hidden>Товары не найдены.</p>
+        </section>
+
+        <section id="sale">
+            <h2>Акции</h2>
+            <p>Скидки на смартфон Nova и наушники Sound.</p>
+        </section>
+    </main>
+
+    <footer id="contacts">
+        <div id="about">
+            <b>TechStore</b>
+            <p>Магазин техники и аксессуаров.</p>
+        </div>
+
+        <div>
+            <a href="#home">Главная</a>
+            <a href="#catalog">Каталог</a>
+            <a href="#sale">Акции</a>
+        </div>
+
+        <div>
+            <a href="mailto:info@techstore.example">info@techstore.example</a>
+            <a href="https://vk.com/">ВКонтакте</a>
+            <a href="https://telegram.org/">Telegram</a>
+        </div>
+
+        <p>© 2026 TechStore</p>
+    </footer>
+
+    <script>
+        const cards = document.querySelectorAll('.card');
+        const search = document.querySelector('#search');
+        const empty = document.querySelector('#empty');
+        const cart = document.querySelector('#cart');
+        const items = [];
+
+        search.addEventListener('input', function () {
+            const query = search.value.toLowerCase().trim();
+            let found = false;
+
+            for (const card of cards) {
+                const name = card.querySelector('h3').textContent.toLowerCase();
+                card.hidden = !name.includes(query);
+
+                if (!card.hidden) {
+                    found = true;
+                }
+            }
+
+            empty.hidden = found;
+        });
+
+        for (const card of cards) {
+            const button = card.querySelector('button');
+
+            button.addEventListener('click', function () {
+                items.push(card.querySelector('h3').textContent);
+                cart.textContent = '🛒 Корзина (' + items.length + ')';
+            });
+        }
+
+        cart.addEventListener('click', function () {
+            alert(items.length ? items.join('\n') : 'Корзина пуста');
+        });
+    </script>
+</body>
+</html>
