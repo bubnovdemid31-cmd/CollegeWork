@@ -1,0 +1,1600 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics Sandbox</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font: 14px Arial, sans-serif;
+    background: #15151c;
+    color: #e5e5eb;
+    overflow: hidden;
+}
+
+header {
+    height: 65px;
+    background: #20202b;
+    padding: 12px 20px;
+    border-bottom: 1px solid #393945;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+h2 {
+    margin: 0 auto 0 0;
+    font-size: 21px;
+}
+
+h3 {
+    font-size: 13px;
+    color: #aaa9bc;
+    margin: 15px 0 10px;
+}
+
+button {
+    background: #30303e;
+    color: #e5e5eb;
+    border: 1px solid #444454;
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin: 3px;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+button:hover {
+    background: #414154;
+    border-color: #9281d8;
+}
+
+button.primary {
+    background: #7965c4;
+    border-color: #7965c4;
+    color: white;
+}
+
+button.active {
+    border-color: #a18be8;
+    background: #51416f;
+}
+
+main {
+    display: flex;
+    height: calc(100vh - 65px);
+}
+
+.left {
+    width: 225px;
+    padding: 15px;
+    background: #20202b;
+    border-right: 1px solid #393945;
+    overflow: auto;
+}
+
+.left button {
+    display: block;
+    width: 100%;
+    margin: 5px 0;
+    text-align: left;
+}
+
+.parts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.parts button {
+    text-align: center;
+    margin: 0;
+    padding: 14px 5px;
+}
+
+.parts span {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 7px;
+    color: #a18be8;
+}
+
+.center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.toolbar {
+    padding: 10px;
+    background: #242430;
+    border-bottom: 1px solid #393945;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+#field {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: #17171f;
+    position: relative;
+}
+
+canvas {
+    display: block;
+    touch-action: none;
+}
+
+.right {
+    width: 245px;
+    padding: 16px;
+    background: #20202b;
+    border-left: 1px solid #393945;
+    overflow: auto;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #a18be8;
+}
+
+input[type="number"],
+input[type="text"],
+select {
+    background: #17171f;
+    color: #e5e5eb;
+    border: 1px solid #444454;
+    border-radius: 5px;
+    padding: 7px;
+}
+
+input[type="number"],
+input[type="text"] {
+    width: 100%;
+}
+
+input[type="color"] {
+    background: transparent;
+    border: none;
+    width: 45px;
+    height: 30px;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 15px;
+    background: #242430;
+    border-top: 1px solid #393945;
+    color: #aaa9bc;
+    font-size: 12px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #393945;
+    margin: 18px 0;
+}
+
+label {
+    display: block;
+    margin: 14px 0 7px;
+    color: #bcbacd;
+    font-size: 12px;
+}
+
+p {
+    color: #aaa9bc;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#mode {
+    font-size: 12px;
+    color: #b5a2ff;
+    margin-left: 8px;
+}
+
+#properties {
+    background: #282834;
+    border: 1px solid #393945;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.stat {
+    padding: 12px;
+    background: #282834;
+    border-radius: 6px;
+}
+
+.stat small {
+    color: #aaa9bc;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.stat b {
+    font-size: 18px;
+}
+
+.hint {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 10px;
+    border: 1px solid #393945;
+    background: #20202be0;
+    border-radius: 6px;
+    color: #aaa9bc;
+    font-size: 11px;
+    pointer-events: none;
+}
+
+::-webkit-scrollbar {
+    width: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #484858;
+    border-radius: 4px;
+}
+
+@media (max-width: 1000px) {
+    .left {
+        width: 180px;
+    }
+
+    .right {
+        width: 190px;
+    }
+}
+
+@media (max-width: 700px) {
+    .right {
+        display: none;
+    }
+
+    .left {
+        width: 135px;
+        padding: 8px;
+    }
+
+    .parts {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 8px;
+    }
+
+    h2 {
+        font-size: 14px;
+    }
+
+    #mode {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Physics Sandbox</h2>
+    <span id="mode">Редактор</span>
+    <button onclick="pause()">Редактор</button>
+    <button class="primary" onclick="start()">Запустить</button>
+</header>
+
+<main>
+
+<div class="left">
+
+    <h3>ФИЗИЧЕСКИЕ ОБЪЕКТЫ</h3>
+
+    <div class="parts">
+        <button onclick="add('block')">
+            <span>■</span>Блок
+        </button>
+
+        <button onclick="add('ball')">
+            <span>●</span>Шар
+        </button>
+
+        <button onclick="add('platform')">
+            <span>▬</span>Платформа
+        </button>
+
+        <button onclick="add('weight')">
+            <span>▣</span>Груз
+        </button>
+
+        <button onclick="add('wheel')">
+            <span>◉</span>Колесо
+        </button>
+
+        <button onclick="add('triangle')">
+            <span>▲</span>Треугольник
+        </button>
+    </div>
+
+    <hr>
+
+    <h3>СОЕДИНЕНИЯ</h3>
+
+    <button onclick="setTool('pivot')">Шарнир</button>
+    <button onclick="setTool('spring')">Пружина</button>
+    <button onclick="setTool('rope')">Верёвка</button>
+
+    <p id="toolInfo">Выберите два объекта для соединения.</p>
+
+    <hr>
+
+    <h3>ЭКСПЕРИМЕНТЫ</h3>
+
+    <button onclick="scene('ramp')">Наклонная плоскость</button>
+    <button onclick="scene('pendulum')">Маятник</button>
+    <button onclick="scene('car')">Автомобиль</button>
+    <button onclick="scene('bridge')">Подвесной мост</button>
+
+    <hr>
+
+    <h3>РЕДАКТИРОВАНИЕ</h3>
+
+    <button onclick="duplicate()">Копировать объект</button>
+    <button onclick="remove()">Удалить объект</button>
+    <button onclick="clearAll()">Очистить сцену</button>
+
+    <hr>
+
+    <h3>ПРОЕКТ</h3>
+
+    <button onclick="save()">Сохранить проект</button>
+    <button onclick="load()">Загрузить проект</button>
+    <button onclick="exportFile()">Экспорт JSON</button>
+    <button onclick="document.getElementById('file').click()">
+        Импорт JSON
+    </button>
+
+    <input type="file" id="file" accept=".json" hidden>
+
+</div>
+
+<div class="center">
+
+    <div class="toolbar">
+
+        <button onclick="pause()">Пауза</button>
+        <button onclick="reset()">Сброс</button>
+        <button class="active" onclick="toggleGrid(this)">Сетка</button>
+        <button onclick="toggleSnap(this)">Привязка</button>
+        <button class="active" onclick="gravity(this)">Гравитация</button>
+        <button onclick="changeZoom(-0.1)">−</button>
+        <button onclick="changeZoom(0.1)">+</button>
+        <button onclick="motor(this)">Мотор</button>
+        <button onclick="measure(this)">Линейка</button>
+
+        <span>Скорость:</span>
+
+        <select id="speed">
+            <option value="0.25">0.25x</option>
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+        </select>
+
+    </div>
+
+    <div id="field">
+        <canvas id="canvas"></canvas>
+
+        <div class="hint">
+            Рабочая область<br>
+            Пробел — запуск / пауза<br>
+            Delete — удаление объекта
+        </div>
+    </div>
+
+    <div class="info">
+        <span id="count">Объекты: 0</span>
+        <span id="coords">X: 0 Y: 0</span>
+        <span id="time">Время: 0 с</span>
+    </div>
+
+</div>
+
+<div class="right">
+
+    <h3>СВОЙСТВА ОБЪЕКТА</h3>
+
+    <div id="properties">
+        Выберите объект на рабочей области
+    </div>
+
+    <hr>
+
+    <h3>СТАТИСТИКА</h3>
+
+    <div class="stats">
+        <div class="stat">
+            <small>Объекты</small>
+            <b id="objectCount">0</b>
+        </div>
+
+        <div class="stat">
+            <small>Соединения</small>
+            <b id="linkCount">0</b>
+        </div>
+
+        <div class="stat">
+            <small>Гравитация</small>
+            <b id="gravityValue">1.0</b>
+        </div>
+
+        <div class="stat">
+            <small>Масштаб</small>
+            <b id="zoomValue">100%</b>
+        </div>
+    </div>
+
+    <hr>
+
+    <h3>УПРАВЛЕНИЕ</h3>
+
+    <p>Добавьте объекты и расположите их на сцене.</p>
+    <p>Для соединения выберите инструмент и нажмите на два объекта.</p>
+    <p>W / ↑ — движение автомобиля вперёд.</p>
+    <p>S / ↓ — движение назад.</p>
+
+    <button onclick="push()" style="width:100%">
+        Применить импульс
+    </button>
+
+</div>
+
+</main>
+
+<script>
+const Engine = Matter.Engine;
+const World = Matter.World;
+const Bodies = Matter.Bodies;
+const Body = Matter.Body;
+const Constraint = Matter.Constraint;
+
+const engine = Engine.create();
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const field = document.getElementById("field");
+
+let objects = [];
+let connections = [];
+let selected = null;
+let running = false;
+let dragging = false;
+let showGrid = true;
+let snapping = false;
+let zoom = 1;
+let tool = null;
+let first = null;
+let ground;
+let savedScene = null;
+let time = 0;
+let motorEnabled = false;
+let wheels = [];
+let keys = {};
+let measuring = false;
+let measureStart = null;
+let mouse = {x: 0, y: 0};
+
+let offsetX = 0;
+let offsetY = 0;
+
+const colors = {
+    block: "#9275d6",
+    ball: "#65c7a5",
+    platform: "#77778e",
+    weight: "#d49a62",
+    wheel: "#7294c9",
+    triangle: "#cf769a"
+};
+
+const names = {
+    block: "Блок",
+    ball: "Шар",
+    platform: "Платформа",
+    weight: "Груз",
+    wheel: "Колесо",
+    triangle: "Треугольник"
+};
+
+function resize() {
+    canvas.width = field.clientWidth;
+    canvas.height = field.clientHeight;
+
+    if (ground) {
+        World.remove(engine.world, ground);
+    }
+
+    ground = Bodies.rectangle(
+        canvas.width / 2,
+        canvas.height + 20,
+        canvas.width + 2000,
+        40,
+        {isStatic: true}
+    );
+
+    World.add(engine.world, ground);
+}
+
+window.addEventListener("resize", resize);
+
+function create(kind, x, y, data = {}) {
+    let b;
+
+    let options = {
+        restitution: data.restitution ?? 0.3,
+        friction: data.friction ?? 0.6
+    };
+
+    let width = data.width || 70;
+    let height = data.height || 50;
+    let radius = data.radius || 25;
+
+    if (kind === "block") {
+        b = Bodies.rectangle(x, y, width, height, options);
+    }
+
+    if (kind === "ball") {
+        b = Bodies.circle(x, y, radius, options);
+    }
+
+    if (kind === "platform") {
+        width = data.width || 170;
+        height = data.height || 20;
+
+        b = Bodies.rectangle(x, y, width, height, {
+            ...options,
+            isStatic: true
+        });
+    }
+
+    if (kind === "weight") {
+        width = data.width || 50;
+        height = data.height || 50;
+
+        b = Bodies.rectangle(x, y, width, height, {
+            ...options,
+            density: 0.005
+        });
+    }
+
+    if (kind === "wheel") {
+        radius = data.radius || 30;
+
+        b = Bodies.circle(x, y, radius, {
+            ...options,
+            friction: 0.9
+        });
+    }
+
+    if (kind === "triangle") {
+        radius = data.radius || 35;
+        b = Bodies.polygon(x, y, 3, radius, options);
+    }
+
+    if (!b) return;
+
+    b.kind = kind;
+    b.color = data.color || colors[kind];
+    b.w = width;
+    b.h = height;
+    b.r = radius;
+    b.uid = data.uid || Math.random().toString(36).slice(2);
+    b.label = data.label || names[kind];
+
+    if (data.angle) {
+        Body.setAngle(b, data.angle);
+    }
+
+    if (data.fixed !== undefined) {
+        Body.setStatic(b, data.fixed);
+    }
+
+    if (data.mass && !b.isStatic) {
+        Body.setMass(b, data.mass);
+    }
+
+    if (data.group !== undefined) {
+        b.collisionFilter.group = data.group;
+    }
+
+    World.add(engine.world, b);
+    objects.push(b);
+
+    updateInfo();
+
+    return b;
+}
+
+function add(kind) {
+    pause();
+
+    selected = create(
+        kind,
+        canvas.width / 2 / zoom,
+        100 + Math.random() * 50
+    );
+
+    savedScene = null;
+    properties();
+}
+
+function connect(a, b, type, data = {}) {
+    let distance = Math.hypot(
+        a.position.x - b.position.x,
+        a.position.y - b.position.y
+    );
+
+    let pointA = {x: 0, y: 0};
+    let pointB = {x: 0, y: 0};
+
+    if (type === "pivot") {
+        pointA = {
+            x: b.position.x - a.position.x,
+            y: b.position.y - a.position.y
+        };
+    }
+
+    let c = Constraint.create({
+        bodyA: a,
+        bodyB: b,
+        pointA: data.pointA || pointA,
+        pointB: data.pointB || pointB,
+        length: data.length ?? (type === "pivot" ? 0 : distance),
+        stiffness: type === "spring" ? 0.03 : 0.95,
+        damping: 0.05
+    });
+
+    c.kind = type;
+
+    connections.push(c);
+    World.add(engine.world, c);
+
+    updateInfo();
+
+    return c;
+}
+
+function setTool(type) {
+    pause();
+    tool = type;
+    first = null;
+
+    document.getElementById("toolInfo").textContent =
+        "Выберите первый объект";
+}
+
+function getObject(x, y) {
+    for (let i = objects.length - 1; i >= 0; i--) {
+        if (Matter.Vertices.contains(objects[i].vertices, {x, y})) {
+            return objects[i];
+        }
+    }
+
+    return null;
+}
+
+function getPosition(e) {
+    let r = canvas.getBoundingClientRect();
+
+    return {
+        x: (e.clientX - r.left) / zoom,
+        y: (e.clientY - r.top) / zoom
+    };
+}
+
+canvas.addEventListener("pointerdown", function(e) {
+    let p = getPosition(e);
+
+    if (measuring) {
+        measureStart = measureStart ? null : p;
+        return;
+    }
+
+    let b = getObject(p.x, p.y);
+
+    if (tool && b) {
+        if (!first) {
+            first = b;
+            selected = b;
+            properties();
+
+            document.getElementById("toolInfo").textContent =
+                "Выберите второй объект";
+        } else if (first !== b) {
+            connect(first, b, tool);
+
+            first = null;
+            tool = null;
+            savedScene = null;
+
+            document.getElementById("toolInfo").textContent =
+                "Объекты соединены";
+        }
+
+        return;
+    }
+
+    selected = b;
+    properties();
+
+    if (b && !running) {
+        dragging = true;
+
+        offsetX = p.x - b.position.x;
+        offsetY = p.y - b.position.y;
+
+        canvas.setPointerCapture(e.pointerId);
+    }
+});
+
+canvas.addEventListener("pointermove", function(e) {
+    let p = getPosition(e);
+    mouse = p;
+
+    document.getElementById("coords").textContent =
+        "X: " + Math.round(p.x) +
+        " Y: " + Math.round(p.y);
+
+    if (dragging && selected && !running) {
+        let x = p.x - offsetX;
+        let y = p.y - offsetY;
+
+        if (snapping) {
+            x = Math.round(x / 20) * 20;
+            y = Math.round(y / 20) * 20;
+        }
+
+        Body.setPosition(selected, {x, y});
+        Body.setVelocity(selected, {x: 0, y: 0});
+
+        savedScene = null;
+    }
+});
+
+window.addEventListener("pointerup", function() {
+    if (dragging) {
+        properties();
+    }
+
+    dragging = false;
+});
+
+window.addEventListener("pointercancel", function() {
+    dragging = false;
+});
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#17171f";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.scale(zoom, zoom);
+
+    if (showGrid) {
+        ctx.strokeStyle = "#292934";
+        ctx.lineWidth = 1;
+
+        for (let x = 0; x < canvas.width / zoom; x += 20) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height / zoom);
+            ctx.stroke();
+        }
+
+        for (let y = 0; y < canvas.height / zoom; y += 20) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width / zoom, y);
+            ctx.stroke();
+        }
+    }
+
+    if (ground) {
+        ctx.fillStyle = "#393945";
+
+        ctx.fillRect(
+            -1000,
+            ground.position.y - 20,
+            canvas.width + 2000,
+            40
+        );
+    }
+
+    connections.forEach(function(c) {
+        let a = Constraint.pointAWorld(c);
+        let b = Constraint.pointBWorld(c);
+
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+
+        if (c.kind === "spring") {
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            let length = Math.hypot(dx, dy) || 1;
+
+            for (let i = 1; i < 12; i++) {
+                let t = i / 12;
+                let side = i % 2 === 0 ? 6 : -6;
+
+                ctx.lineTo(
+                    a.x + dx * t - dy / length * side,
+                    a.y + dy * t + dx / length * side
+                );
+            }
+        }
+
+        ctx.lineTo(b.x, b.y);
+
+        ctx.strokeStyle =
+            c.kind === "spring" ? "#d49a62" : "#aaa9bc";
+
+        ctx.lineWidth = 2;
+
+        if (c.kind === "rope") {
+            ctx.setLineDash([5, 5]);
+        }
+
+        ctx.stroke();
+        ctx.setLineDash([]);
+    });
+
+    objects.forEach(function(b) {
+        ctx.beginPath();
+
+        ctx.moveTo(b.vertices[0].x, b.vertices[0].y);
+
+        for (let i = 1; i < b.vertices.length; i++) {
+            ctx.lineTo(b.vertices[i].x, b.vertices[i].y);
+        }
+
+        ctx.closePath();
+        ctx.fillStyle = b.color;
+        ctx.fill();
+
+        ctx.strokeStyle =
+            b === selected ? "#ffffff" : "#111118";
+
+        ctx.lineWidth = b === selected ? 2.5 : 1;
+        ctx.stroke();
+
+        if (b.kind === "wheel") {
+            ctx.save();
+
+            ctx.translate(b.position.x, b.position.y);
+            ctx.rotate(b.angle);
+
+            ctx.strokeStyle = "#d5d5e0";
+            ctx.lineWidth = 2;
+
+            ctx.beginPath();
+            ctx.arc(0, 0, b.r - 5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (let i = 0; i < 6; i++) {
+                let angle = i * Math.PI / 3;
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+
+                ctx.lineTo(
+                    Math.cos(angle) * (b.r - 5),
+                    Math.sin(angle) * (b.r - 5)
+                );
+
+                ctx.stroke();
+            }
+
+            ctx.beginPath();
+            ctx.arc(0, 0, 6, 0, Math.PI * 2);
+            ctx.fillStyle = "#20202b";
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        if (b === selected) {
+            ctx.beginPath();
+            ctx.arc(b.position.x, b.position.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = "white";
+            ctx.fill();
+        }
+    });
+
+    if (measuring && measureStart) {
+        ctx.beginPath();
+
+        ctx.moveTo(measureStart.x, measureStart.y);
+        ctx.lineTo(mouse.x, mouse.y);
+
+        ctx.strokeStyle = "#d49a62";
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        let distance = Math.hypot(
+            mouse.x - measureStart.x,
+            mouse.y - measureStart.y
+        );
+
+        ctx.fillStyle = "#d49a62";
+        ctx.font = "13px Arial";
+
+        ctx.fillText(
+            distance.toFixed(1) + " px",
+            mouse.x + 10,
+            mouse.y
+        );
+    }
+
+    ctx.restore();
+}
+
+function start() {
+    if (!savedScene) {
+        savedScene = getData();
+    }
+
+    running = true;
+    dragging = false;
+
+    document.getElementById("mode").textContent =
+        "Симуляция";
+}
+
+function pause() {
+    running = false;
+
+    document.getElementById("mode").textContent =
+        "Редактор";
+}
+
+function reset() {
+    pause();
+
+    if (savedScene) {
+        let data = savedScene;
+        restore(data);
+    }
+
+    time = 0;
+
+    document.getElementById("time").textContent =
+        "Время: 0 с";
+}
+
+function clearAll() {
+    pause();
+
+    World.clear(engine.world, false);
+    Engine.clear(engine);
+
+    objects = [];
+    connections = [];
+    wheels = [];
+
+    selected = null;
+    first = null;
+    tool = null;
+    savedScene = null;
+    time = 0;
+
+    ground = null;
+
+    resize();
+    updateInfo();
+    properties();
+
+    document.getElementById("time").textContent =
+        "Время: 0 с";
+}
+
+function remove() {
+    if (!selected) return;
+
+    connections = connections.filter(function(c) {
+        if (c.bodyA === selected || c.bodyB === selected) {
+            World.remove(engine.world, c);
+            return false;
+        }
+
+        return true;
+    });
+
+    World.remove(engine.world, selected);
+
+    objects = objects.filter(b => b !== selected);
+    wheels = wheels.filter(b => b !== selected);
+
+    if (first === selected) {
+        first = null;
+    }
+
+    selected = null;
+    savedScene = null;
+
+    updateInfo();
+    properties();
+}
+
+function objectData(b) {
+    return {
+        uid: b.uid,
+        kind: b.kind,
+        label: b.label,
+        x: b.position.x,
+        y: b.position.y,
+        angle: b.angle,
+        color: b.color,
+        width: b.w,
+        height: b.h,
+        radius: b.r,
+        mass: b.isStatic ? null : b.mass,
+        restitution: b.restitution,
+        friction: b.friction,
+        fixed: b.isStatic,
+        group: b.collisionFilter.group
+    };
+}
+
+function duplicate() {
+    if (!selected) return;
+
+    pause();
+
+    let data = objectData(selected);
+
+    delete data.uid;
+    data.group = 0;
+
+    selected = create(
+        selected.kind,
+        selected.position.x + 30,
+        selected.position.y + 30,
+        data
+    );
+
+    savedScene = null;
+    properties();
+}
+
+function properties() {
+    let box = document.getElementById("properties");
+
+    if (!selected) {
+        box.textContent = "Выберите объект на рабочей области";
+        return;
+    }
+
+    box.innerHTML = `
+        <b id="objectName"></b>
+
+        <label>Название</label>
+        <input type="text" id="nameInput">
+
+        <label>Масса: <span id="massValue">
+        ${selected.isStatic ? "∞" : selected.mass.toFixed(2)}
+        </span></label>
+
+        <input type="range" min="0.1" max="15" step="0.1"
+        value="${selected.isStatic ? 1 : Math.min(selected.mass, 15)}"
+        oninput="setMass(this.value)">
+
+        <label>Упругость: <span id="restValue">
+        ${selected.restitution.toFixed(2)}
+        </span></label>
+
+        <input type="range" min="0" max="1" step="0.05"
+        value="${selected.restitution}"
+        oninput="setRest(this.value)">
+
+        <label>Трение: <span id="fricValue">
+        ${selected.friction.toFixed(2)}
+        </span></label>
+
+        <input type="range" min="0" max="1" step="0.05"
+        value="${selected.friction}"
+        oninput="setFriction(this.value)">
+
+        <label>Цвет объекта</label>
+
+        <input type="color" value="${selected.color}"
+        oninput="selected.color = this.value; savedScene = null">
+
+        <label>Координата X</label>
+
+        <input type="number" value="${Math.round(selected.position.x)}"
+        onchange="moveX(this.value)">
+
+        <label>Координата Y</label>
+
+        <input type="number" value="${Math.round(selected.position.y)}"
+        onchange="moveY(this.value)">
+
+        <label>Угол поворота</label>
+
+        <input type="number"
+        value="${Math.round(selected.angle * 180 / Math.PI)}"
+        onchange="rotate(this.value)">
+
+        <p>
+            <button onclick="fix()">
+                ${selected.isStatic ? "Открепить" : "Закрепить"}
+            </button>
+        </p>
+
+        <button onclick="duplicate()">Копировать</button>
+        <button onclick="remove()">Удалить</button>
+    `;
+
+    document.getElementById("objectName").textContent =
+        names[selected.kind];
+
+    let input = document.getElementById("nameInput");
+
+    input.value = selected.label;
+
+    input.onchange = function() {
+        selected.label = input.value;
+        savedScene = null;
+    };
+}
+
+function setMass(value) {
+    if (selected && !selected.isStatic) {
+        Body.setMass(selected, Number(value));
+
+        document.getElementById("massValue").textContent =
+            Number(value).toFixed(2);
+
+        savedScene = null;
+    }
+}
+
+function setRest(value) {
+    selected.restitution = Number(value);
+
+    document.getElementById("restValue").textContent =
+        Number(value).toFixed(2);
+
+    savedScene = null;
+}
+
+function setFriction(value) {
+    selected.friction = Number(value);
+
+    document.getElementById("fricValue").textContent =
+        Number(value).toFixed(2);
+
+    savedScene = null;
+}
+
+function moveX(value) {
+    Body.setPosition(selected, {
+        x: Number(value),
+        y: selected.position.y
+    });
+
+    savedScene = null;
+}
+
+function moveY(value) {
+    Body.setPosition(selected, {
+        x: selected.position.x,
+        y: Number(value)
+    });
+
+    savedScene = null;
+}
+
+function rotate(value) {
+    Body.setAngle(
+        selected,
+        Number(value) * Math.PI / 180
+    );
+
+    savedScene = null;
+}
+
+function fix() {
+    if (!selected) return;
+
+    Body.setStatic(selected, !selected.isStatic);
+
+    savedScene = null;
+    properties();
+}
+
+function push() {
+    if (selected && !selected.isStatic) {
+        start();
+
+        Body.setVelocity(selected, {
+            x: 8,
+            y: -5
+        });
+    }
+}
+
+function toggleGrid(button) {
+    showGrid = !showGrid;
+
+    button.classList.toggle("active", showGrid);
+}
+
+function toggleSnap(button) {
+    snapping = !snapping;
+
+    button.classList.toggle("active", snapping);
+}
+
+function gravity(button) {
+    engine.gravity.y = engine.gravity.y === 0 ? 1 : 0;
+
+    button.classList.toggle("active", engine.gravity.y !== 0);
+
+    updateInfo();
+}
+
+function changeZoom(value) {
+    zoom = Math.max(0.5, Math.min(2, zoom + value));
+
+    updateInfo();
+}
+
+function motor(button) {
+    motorEnabled = !motorEnabled;
+
+    button.classList.toggle("active", motorEnabled);
+
+    if (motorEnabled) {
+        start();
+    }
+}
+
+function measure(button) {
+    measuring = !measuring;
+    measureStart = null;
+
+    button.classList.toggle("active", measuring);
+}
+
+function scene(name) {
+    clearAll();
+
+    zoom = 1;
+
+    let w = canvas.width;
+    let h = canvas.height;
+
+    if (name === "ramp") {
+        let p = create("platform", w / 2, h / 2, {
+            width: 250
+        });
+
+        Body.setAngle(p, 0.3);
+
+        create("ball", w / 2 - 90, h / 2 - 100);
+
+        create("platform", w / 2 + 120, h - 60, {
+            width: 200
+        });
+    }
+
+    if (name === "pendulum") {
+        let a = create("platform", w / 2, 60);
+
+        let b = create("weight", w / 2 + 100, 230);
+
+        connect(a, b, "rope");
+    }
+
+    if (name === "car") {
+        let group = Body.nextGroup(true);
+
+        let car = create("block", w / 3, h - 110, {
+            width: 150,
+            height: 35,
+            color: "#9275d6"
+        });
+
+        let a = create("wheel", w / 3 - 50, h - 80);
+        let b = create("wheel", w / 3 + 50, h - 80);
+
+        car.collisionFilter.group = group;
+        a.collisionFilter.group = group;
+        b.collisionFilter.group = group;
+
+        connect(car, a, "pivot");
+        connect(car, b, "pivot");
+
+        wheels = [a, b];
+    }
+
+    if (name === "bridge") {
+        let left = create("platform", w / 2 - 150, h / 2, {
+            width: 40
+        });
+
+        let previous = left;
+
+        for (let i = 0; i < 7; i++) {
+            let b = create(
+                "block",
+                w / 2 - 112 + i * 32,
+                h / 2,
+                {
+                    width: 30,
+                    height: 15
+                }
+            );
+
+            connect(previous, b, "pivot");
+
+            previous = b;
+        }
+
+        let right = create("platform", w / 2 + 150, h / 2, {
+            width: 40
+        });
+
+        connect(previous, right, "pivot");
+
+        create("weight", w / 2, h / 2 - 100);
+    }
+
+    savedScene = getData();
+
+    updateInfo();
+}
+
+function getData() {
+    return {
+        objects: objects.map(objectData),
+
+        connections: connections.map(c => ({
+            a: c.bodyA.uid,
+            b: c.bodyB.uid,
+            kind: c.kind,
+            length: c.length,
+            pointA: {...c.pointA},
+            pointB: {...c.pointB}
+        })),
+
+        wheels: wheels.map(b => b.uid),
+        gravity: engine.gravity.y
+    };
+}
+
+function restore(data) {
+    if (!Array.isArray(data.objects) ||
+        !Array.isArray(data.connections)) {
+        throw new Error("Неверный формат проекта");
+    }
+
+    clearAll();
+
+    let map = Object.create(null);
+
+    data.objects.forEach(function(d) {
+        let b = create(d.kind, d.x, d.y, d);
+
+        if (b) map[d.uid] = b;
+    });
+
+    data.connections.forEach(function(c) {
+        if (map[c.a] && map[c.b]) {
+            connect(map[c.a], map[c.b], c.kind, c);
+        }
+    });
+
+    wheels = (data.wheels || [])
+        .map(id => map[id])
+        .filter(Boolean);
+
+    engine.gravity.y = data.gravity ?? 1;
+
+    savedScene = getData();
+
+    updateInfo();
+}
+
+function save() {
+    localStorage.setItem(
+        "physicsSandboxProject",
+        JSON.stringify(getData())
+    );
+
+    alert("Проект сохранён");
+}
+
+function load() {
+    let data = localStorage.getItem("physicsSandboxProject");
+
+    if (!data) {
+        alert("Сохранение не найдено");
+        return;
+    }
+
+    try {
+        restore(JSON.parse(data));
+    } catch {
+        alert("Ошибка загрузки");
+    }
+}
+
+function exportFile() {
+    let blob = new Blob(
+        [JSON.stringify(getData(), null, 2)],
+        {type: "application/json"}
+    );
+
+    let a = document.createElement("a");
+
+    a.href = URL.createObjectURL(blob);
+    a.download = "physics-project.json";
+    a.click();
+
+    URL.revokeObjectURL(a.href);
+}
+
+document.getElementById("file").onchange = function(e) {
+    let file = e.target.files[0];
+
+    if (!file) return;
+
+    let reader = new FileReader();
+
+    reader.onload = function() {
+        try {
+            restore(JSON.parse(reader.result));
+        } catch {
+            alert("Ошибка загрузки файла");
+        }
+    };
+
+    reader.readAsText(file);
+    e.target.value = "";
+};
+
+function updateInfo() {
+    document.getElementById("count").textContent =
+        objects.length + " объектов | " +
+        connections.length + " соединений";
+
+    document.getElementById("objectCount").textContent =
+        objects.length;
+
+    document.getElementById("linkCount").textContent =
+        connections.length;
+
+    document.getElementById("gravityValue").textContent =
+        engine.gravity.y.toFixed(1);
+
+    document.getElementById("zoomValue").textContent =
+        Math.round(zoom * 100) + "%";
+}
+
+window.addEventListener("keydown", function(e) {
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) {
+        return;
+    }
+
+    keys[e.code] = true;
+
+    if (e.code === "Delete") {
+        remove();
+    }
+
+    if (e.code === "Escape") {
+        tool = null;
+        first = null;
+        selected = null;
+        properties();
+    }
+
+    if (e.code === "Space") {
+        e.preventDefault();
+
+        if (running) {
+            pause();
+        } else {
+            start();
+        }
+    }
+});
+
+window.addEventListener("keyup", function(e) {
+    keys[e.code] = false;
+});
+
+window.addEventListener("blur", function() {
+    keys = {};
+});
+
+let last = performance.now();
+
+function loop(now) {
+    let dt = Math.min(now - last, 33);
+
+    last = now;
+
+    if (running) {
+        let speed = Number(
+            document.getElementById("speed").value
+        );
+
+        if (motorEnabled) {
+            wheels.forEach(function(b) {
+                if (keys.KeyW || keys.ArrowUp) {
+                    Body.setAngularVelocity(b, 0.2);
+                }
+
+                if (keys.KeyS || keys.ArrowDown) {
+                    Body.setAngularVelocity(b, -0.2);
+                }
+            });
+        }
+
+        let remaining = dt * speed;
+
+        while (remaining > 0) {
+            let step = Math.min(remaining, 1000 / 60);
+
+            Engine.update(engine, step);
+
+            remaining -= step;
+        }
+
+        time += dt * speed / 1000;
+
+        document.getElementById("time").textContent =
+            "Время: " + time.toFixed(1) + " с";
+    }
+
+    draw();
+
+    requestAnimationFrame(loop);
+}
+
+resize();
+updateInfo();
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
